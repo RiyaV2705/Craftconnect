@@ -1,0 +1,11 @@
+{
+  "name": "CraftConnect",
+  "description": "CraftConnect is an ecommerce platform connecting artisans and craft lovers, enabling seamless discovery, buying, and selling of handmade and craft products.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
