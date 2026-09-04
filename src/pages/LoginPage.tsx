@@ -9,7 +9,7 @@ type Step =
   | 'forgot-otp'
   | 'forgot-password'
 
-const API_URL = 'http://localhost:5000/api/auth'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/auth'
 
 const passwordRules = {
   minLength: (password: string) => password.length >= 8,
@@ -43,7 +43,7 @@ export default function LoginPage() {
   }
 
   const handleOtpChange = (index: number, value: string) => {
-    if (!/^\d*$/.test(value)) return
+    if (!/^\\d*$/.test(value)) return
 
     const next = [...otp]
     next[index] = value.slice(-1)
@@ -74,7 +74,7 @@ export default function LoginPage() {
   const sendOtp = async (
     purpose: 'login' | 'forgot-password' = 'forgot-password'
   ) => {
-    if (!/^\d{10}$/.test(phone)) {
+    if (!/^\\d{10}$/.test(phone)) {
       setError('Please enter a valid 10-digit mobile number.')
       setSuccess('')
       return
@@ -125,7 +125,7 @@ export default function LoginPage() {
   ) => {
     const enteredOtp = otp.join('')
 
-    if (!/^\d{6}$/.test(enteredOtp)) {
+    if (!/^\\d{6}$/.test(enteredOtp)) {
       setError('Please enter the 6-digit OTP.')
       setSuccess('')
       return
@@ -173,7 +173,7 @@ export default function LoginPage() {
   }
 
   const handleLogin = async () => {
-    if (!/^\d{10}$/.test(phone)) {
+    if (!/^\\d{10}$/.test(phone)) {
       setError('Please enter a valid 10-digit mobile number.')
       return
     }
@@ -601,7 +601,7 @@ export default function LoginPage() {
                         value={phone}
                         onChange={e =>
                           setPhone(
-                            e.target.value.replace(/\D/g, '')
+                            e.target.value.replace(/\\D/g, '')
                           )
                         }
                       />
@@ -701,7 +701,7 @@ export default function LoginPage() {
                   value={phone}
                   onChange={e =>
                     setPhone(
-                      e.target.value.replace(/\D/g, '')
+                      e.target.value.replace(/\\D/g, '')
                     )
                   }
                 />
@@ -847,6 +847,8 @@ export default function LoginPage() {
                   </button>
                 </div>
 
+                {passwordRequirements(confirmPassword)}
+
                 {error && (
                   <p className="text-xs text-red-500">
                     {error}
@@ -865,97 +867,25 @@ export default function LoginPage() {
                   disabled={loading}
                 >
                   {loading
-                    ? 'Updating Password…'
-                    : 'Update Password'}
+                    ? 'Resetting…'
+                    : 'Reset Password'}
+                </button>
+
+                <button
+                  className="w-full text-center text-xs text-gray-500 hover:text-pink-500"
+                  onClick={() => {
+                    setStep('login')
+                    clearMessages()
+                  }}
+                >
+                  ← Back to Login
                 </button>
               </div>
             )}
-
-            {/* Create account */}
-            <div
-              className="text-center mt-5 pt-5"
-              style={{
-                borderTop:
-                  '1px solid rgba(239,164,196,0.25)',
-              }}
-            >
-              <span className="text-sm text-gray-500">
-                Don't have an account?{' '}
-
-                <button
-                  className="font-semibold hover:underline"
-                  style={{ color: '#EFA4C4' }}
-                  onClick={() =>
-                    navigate('create-account')
-                  }
-                >
-                  Create Account
-                </button>
-              </span>
-            </div>
           </div>
         </div>
       </div>
-
-      {/* Floating OTP popup - does NOT replace or move the login page */}
-      {showOtpPopup &&
-        generatedOtp &&
-        step === 'forgot-otp' && (
-          <div
-            className="fixed bottom-6 right-6 z-[9999] w-[min(360px,calc(100vw-32px))]"
-            role="status"
-            aria-live="polite"
-          >
-            <div
-              className="rounded-2xl p-5 bg-white border shadow-2xl"
-              style={{
-                borderColor: 'rgba(239,164,196,0.45)',
-                boxShadow: '0 18px 45px rgba(40, 25, 45, 0.20)',
-              }}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0"
-                    style={{ background: 'rgba(239,164,196,0.22)' }}
-                  >
-                    🔐
-                  </div>
-                  <div>
-                    <p className="font-bold text-gray-800">Your OTP</p>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Your development OTP has been generated on the frontend.
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowOtpPopup(false)}
-                  className="text-gray-400 hover:text-gray-700 text-lg leading-none"
-                  aria-label="Close OTP message"
-                >
-                  ×
-                </button>
-              </div>
-
-              <div
-                className="mt-4 rounded-xl py-3 text-center text-2xl font-bold tracking-[0.45em]"
-                style={{
-                  background: 'rgba(239,164,196,0.12)',
-                  color: '#25283A',
-                  border: '1px solid rgba(239,164,196,0.30)',
-                }}
-              >
-                {generatedOtp}
-              </div>
-
-              <p className="text-xs text-gray-500 text-center mt-3">
-                Enter this 6-digit code in the OTP boxes on the page.
-              </p>
-            </div>
-          </div>
-        )}
     </div>
   )
 }
+

@@ -14,12 +14,29 @@ dotenv.config();
 const app = express();
 
 /* =========================
-   CORS
+   CORS - Dynamic Origins
 ========================= */
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:3000",
+];
+
+// Add Railway public domains if they exist in environment
+if (process.env.RAILWAY_PUBLIC_DOMAIN) {
+  allowedOrigins.push(`https://${process.env.RAILWAY_PUBLIC_DOMAIN}`);
+}
+
+// Add any additional domains from environment variable
+if (process.env.ALLOWED_ORIGINS) {
+  const customOrigins = process.env.ALLOWED_ORIGINS.split(",");
+  allowedOrigins.push(...customOrigins);
+}
 
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin: allowedOrigins,
     credentials: true,
   })
 );
@@ -333,6 +350,8 @@ const startServer = async () => {
     await sequelize.sync({ alter: true });
     console.log("✅ All Database Tables Synced & Columns Altered Successfully!");
 
+    console.log("✅ CORS allowed origins:", allowedOrigins);
+
     app.listen(PORT, () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);
     });
@@ -344,3 +363,4 @@ const startServer = async () => {
 };
 
 startServer();
+
